@@ -10,7 +10,7 @@
       <svg viewBox="0 0 24 24" width="24" height="24" v-html="iconSettings" />
     </button>
 
-    <div v-if="open" class="config-backdrop" @click.self="close">
+    <div v-if="open" class="config-backdrop">
       <div class="config-panel" role="dialog" aria-label="Resume settings">
         <header class="config-header">
           <h2>Resume settings</h2>
@@ -92,16 +92,13 @@
             </small>
           </label>
 
-          <label v-else class="config-field">
+          <div v-else class="config-field">
             <span>JSON Resume</span>
-            <textarea
+            <JsonEditor
               v-model="json"
-              rows="14"
-              spellcheck="false"
               placeholder='{ "basics": { "name": "…" }, "work": [ … ] }'
-              required
             />
-          </label>
+          </div>
 
           <label class="config-field">
             <span>Primary color</span>
@@ -114,6 +111,12 @@
           <p v-if="error" class="config-error">{{ error }}</p>
 
           <div class="config-actions">
+            <button
+              v-if="canClose"
+              type="button"
+              class="config-secondary"
+              @click="close"
+            >Close</button>
             <button type="submit" class="config-primary" :disabled="loading">
               {{ loading ? 'Loading…' : 'Apply' }}
             </button>
@@ -125,10 +128,14 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
 import { iconSettings } from '@/icons.js'
+
+const JsonEditor = defineAsyncComponent(() => import('@/components/JsonEditor.vue'))
 
 export default {
   name: 'ConfigPanel',
+  components: { JsonEditor },
   props: {
     open: { type: Boolean, default: false },
     canClose: { type: Boolean, default: true },
@@ -370,19 +377,13 @@ export default {
   color: #757575;
 }
 .config-field input[type="url"],
-.config-field input[type="text"],
-.config-field textarea {
+.config-field input[type="text"] {
   font: inherit;
   padding: 8px;
   border: 1px solid #bdbdbd;
   border-radius: 4px;
   box-sizing: border-box;
   width: 100%;
-}
-.config-field textarea {
-  font-family: ui-monospace, Menlo, Consolas, monospace;
-  font-size: 0.8rem;
-  resize: vertical;
 }
 .config-color {
   display: flex;
@@ -410,6 +411,15 @@ export default {
 .config-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
+}
+.config-secondary {
+  font: inherit;
+  padding: 8px 20px;
+  border: 1px solid #bdbdbd;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
 }
 .config-primary {
   font: inherit;
