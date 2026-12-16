@@ -10,8 +10,17 @@ Open the page and click the settings button (top right) to:
 - give a link to a JSON file (gist page, raw gist or any URL serving JSON with CORS);
 - pick the primary color.
 
-Settings are kept in `localStorage`. When loaded from a link, the page URL gets `?url=…&color=…`, so it can be shared.
+Every applied resume is saved in the browser's `localStorage` and listed in the settings panel:
+Apply updates the open resume, **New** starts a new one, **Duplicate** copies the open one.
+For link-based resumes only the URL is stored, the data is fetched on every open.
+**Export** / **Import** save and merge the whole list as a JSON file (backup or moving to another browser).
 The settings button is hidden when printing / saving to PDF.
+
+## TODO
+
+- Resume validation: currently only checks for valid JSON object with `basics`.
+  - On import, run `parseResume` on JSON-mode records and drop invalid ones (now only record structure is checked).
+  - Consider full JSON Resume schema validation (e.g. `ajv`, ~+30 KB) on Apply/import.
 
 ## Development
 

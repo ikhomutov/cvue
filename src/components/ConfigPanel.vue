@@ -23,6 +23,47 @@
           >&times;</button>
         </header>
 
+        <section class="config-saved">
+          <div class="config-saved-header">
+            <span>Saved resumes</span>
+            <div class="config-saved-actions">
+              <button type="button" @click="$emit('create')">New</button>
+              <button type="button" :disabled="!currentId" @click="$emit('duplicate')">Duplicate</button>
+              <button type="button" :disabled="!resumes.length" @click="$emit('export')">Export</button>
+              <button type="button" @click="$refs.importFile.click()">Import</button>
+              <input
+                ref="importFile"
+                type="file"
+                accept="application/json,.json"
+                hidden
+                @change="importFile"
+              >
+            </div>
+          </div>
+          <ul v-if="resumes.length" class="config-saved-list">
+            <li
+              v-for="resume in resumes"
+              :key="resume.id"
+              :class="{ active: resume.id === currentId }"
+            >
+              <button type="button" class="config-saved-open" @click="$emit('select', resume.id)">
+                {{ resume.name }}
+              </button>
+              <button
+                type="button"
+                class="config-saved-remove"
+                title="Delete"
+                @click="$emit('remove', resume.id)"
+              >&times;</button>
+            </li>
+          </ul>
+          <p v-else class="config-saved-empty">No saved resumes yet. Apply one to save it.</p>
+        </section>
+
+        <p class="config-editing">
+          {{ currentId ? `Editing: ${config.name}` : 'New resume — saved on Apply' }}
+        </p>
+
         <div class="config-tabs">
           <button
             type="button"
@@ -94,30 +135,45 @@ export default {
     loading: { type: Boolean, default: false },
     error: { type: String, default: null },
     config: { type: Object, required: true },
+    resumes: { type: Array, default: () => [] },
+    currentId: { type: String, default: null },
   },
-  emits: ['update:open', 'apply'],
+  emits: ['update:open', 'apply', 'select', 'create', 'duplicate', 'remove', 'export', 'import'],
   data() {
     return {
-      mode: this.config.mode,
-      url: this.config.url,
-      json: this.config.json,
-      color: this.config.color,
+      ...this.formFromConfig(),
       iconSettings,
     }
   },
   watch: {
     open(value) {
       if (value) {
-        Object.assign(this, {
-          mode: this.config.mode,
-          url: this.config.url,
-          json: this.config.json,
-          color: this.config.color,
-        })
+        this.resetForm()
       }
+    },
+    config() {
+      this.resetForm()
     },
   },
   methods: {
+    formFromConfig() {
+      return {
+        mode: this.config.mode,
+        url: this.config.url || '',
+        json: this.config.json || '',
+        color: this.config.color,
+      }
+    },
+    resetForm() {
+      Object.assign(this, this.formFromConfig())
+    },
+    async importFile(event) {
+      const [file] = event.target.files
+      event.target.value = ''
+      if (file) {
+        this.$emit('import', await file.text())
+      }
+    },
     close() {
       if (this.canClose) {
         this.$emit('update:open', false)
@@ -191,6 +247,93 @@ export default {
   font-size: 1.75rem;
   line-height: 1;
   cursor: pointer;
+  color: #616161;
+}
+.config-saved {
+  margin-top: 16px;
+  font-size: 0.9rem;
+}
+.config-saved-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.config-saved-header > span {
+  font-weight: 600;
+}
+.config-saved-actions {
+  display: flex;
+  gap: 4px;
+}
+.config-saved-actions button {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  border: 1px solid #bdbdbd;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+.config-saved-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.config-saved-list {
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+}
+.config-saved-list li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #eeeeee;
+}
+.config-saved-list li:last-child {
+  border-bottom: none;
+}
+.config-saved-list li.active {
+  background: #f5f5f5;
+}
+.config-saved-list li.active .config-saved-open {
+  font-weight: 600;
+}
+.config-saved-open {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font: inherit;
+  padding: 8px 10px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.config-saved-remove {
+  border: none;
+  background: none;
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 4px 10px;
+  cursor: pointer;
+  color: #9e9e9e;
+}
+.config-saved-remove:hover {
+  color: #c62828;
+}
+.config-saved-empty {
+  margin: 8px 0 0;
+  color: #757575;
+}
+.config-editing {
+  margin: 16px 0 0;
+  font-size: 0.85rem;
   color: #616161;
 }
 .config-tabs {

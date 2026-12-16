@@ -11,7 +11,15 @@
     :loading="loading"
     :error="error"
     :config="config"
+    :resumes="store.items"
+    :current-id="store.currentId"
     @apply="apply"
+    @select="select"
+    @create="create"
+    @duplicate="duplicate"
+    @remove="remove"
+    @export="exportResumes"
+    @import="importResumes"
   />
 </template>
 
@@ -19,47 +27,19 @@
 import ResumePage from '@/components/ResumePage.vue'
 import ConfigPanel from '@/components/ConfigPanel.vue'
 import { loadResumeFromUrl, parseResume } from '@/resumeLoader.js'
+import {
+  DEFAULT_COLOR,
+  exportItems,
+  importItems,
+  loadStore,
+  makeRecord,
+  newId,
+  resumeName,
+  saveStore,
+} from '@/resumeStore.js'
 
-const STORAGE_KEY = 'cvue-config'
-const DEFAULT_CONFIG = {
-  mode: 'url',
-  url: '',
-  json: '',
-  color: '#008080',
-}
-
-function readStoredConfig() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}
-  } catch {
-    return {}
-  }
-}
-
-function readQueryConfig() {
-  const params = new URLSearchParams(window.location.search)
-  const config = {}
-  if (params.get('url')) {
-    config.mode = 'url'
-    config.url = params.get('url')
-  }
-  if (/^#[0-9a-f]{6}$/i.test(params.get('color') || '')) {
-    config.color = params.get('color')
-  }
-  return config
-}
-
-function writeQuery(config) {
-  const params = new URLSearchParams(window.location.search)
-  if (config.mode === 'url') {
-    params.set('url', config.url)
-  } else {
-    params.delete('url')
-  }
-  params.set('color', config.color)
-  const query = params.toString()
-  window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}`)
-}
+// Shared constant so the panel form isn't reset whenever the store changes while no resume is selected.
+const NEW_CONFIG = Object.freeze({ mode: 'url', url: '', json: '', color: DEFAULT_COLOR })
 
 export default {
   name: 'App',
@@ -69,45 +49,164 @@ export default {
   },
   data() {
     return {
-      config: { ...DEFAULT_CONFIG, ...readStoredConfig(), ...readQueryConfig() },
+      store: loadStore(),
       data: null,
       loading: false,
       error: null,
       panelOpen: false,
+      loadToken: 0,
     }
   },
-  methods: {
-    async load(config) {
-      return config.mode === 'json'
-        ? parseResume(config.json)
-        : loadResumeFromUrl(config.url)
+  computed: {
+    current() {
+      return this.store.items.find(item => item.id === this.store.currentId) || null
     },
-    async apply(config) {
+    config() {
+      return this.current || NEW_CONFIG
+    },
+  },
+  methods: {
+    persist() {
+      try {
+        saveStore(this.store)
+      } catch (e) {
+        console.error('failed to persist resumes', e)
+        this.error = `Failed to save resumes: ${e.message}`
+        this.panelOpen = true
+      }
+    },
+    upsert(record) {
+      const exists = this.store.items.some(item => item.id === record.id)
+      this.store.items = exists
+        ? this.store.items.map(item => (item.id === record.id ? record : item))
+        : [...this.store.items, record]
+    },
+    cancelLoad() {
+      this.loadToken++
+      this.loading = false
+    },
+    // Loads resume data for a config; returns null on failure or when superseded by a newer load.
+    async load(config) {
+      const token = ++this.loadToken
       this.loading = true
       this.error = null
       try {
-        this.data = await this.load(config)
-        this.config = config
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(config))
-        } catch (e) {
-          console.warn('failed to persist settings', e)
+        const data = config.mode === 'json'
+          ? parseResume(config.json)
+          : await loadResumeFromUrl(config.url)
+        if (token !== this.loadToken) {
+          return null
         }
-        writeQuery(config)
-        this.panelOpen = false
+        this.data = data
+        return data
       } catch (e) {
+        if (token !== this.loadToken) {
+          return null
+        }
         console.error('failed to load resume', e)
         this.error = e.message
         this.panelOpen = true
+        return null
       } finally {
-        this.loading = false
+        if (token === this.loadToken) {
+          this.loading = false
+        }
+      }
+    },
+    async apply(form) {
+      const id = this.store.currentId || newId()
+      const data = await this.load(form)
+      if (!data) {
+        return
+      }
+      this.upsert(makeRecord({ ...form, id, name: resumeName(data), updatedAt: Date.now() }))
+      this.store.currentId = id
+      this.persist()
+      this.panelOpen = false
+    },
+    async open(record) {
+      this.data = null
+      const data = await this.load(record)
+      if (!data) {
+        return
+      }
+      const name = resumeName(data)
+      if (name !== record.name) {
+        this.upsert({ ...record, name })
+        this.persist()
+      }
+      this.panelOpen = false
+    },
+    select(id) {
+      const record = this.store.items.find(item => item.id === id)
+      if (!record) {
+        return
+      }
+      this.store.currentId = id
+      this.persist()
+      this.open(record)
+    },
+    create() {
+      this.cancelLoad()
+      this.store.currentId = null
+      this.data = null
+      this.error = null
+      this.persist()
+    },
+    duplicate() {
+      if (!this.current) {
+        return
+      }
+      const copy = makeRecord({
+        ...this.current,
+        id: newId(),
+        name: `${this.current.name} (copy)`,
+        updatedAt: Date.now(),
+      })
+      this.store.items = [...this.store.items, copy]
+      this.store.currentId = copy.id
+      this.persist()
+    },
+    remove(id) {
+      const record = this.store.items.find(item => item.id === id)
+      if (!record || !window.confirm(`Delete "${record.name}"?`)) {
+        return
+      }
+      this.store.items = this.store.items.filter(item => item.id !== id)
+      if (this.store.currentId === id) {
+        this.cancelLoad()
+        this.store.currentId = null
+        this.data = null
+        this.panelOpen = true
+      }
+      this.persist()
+    },
+    exportResumes() {
+      const blob = new Blob([exportItems(this.store.items)], { type: 'application/json' })
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(blob)
+      link.download = 'cvue-resumes.json'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 0)
+    },
+    importResumes(text) {
+      this.error = null
+      try {
+        const { items, importedIds } = importItems(this.store.items, text)
+        this.store.items = items
+        this.persist()
+        if (this.current && importedIds.includes(this.current.id)) {
+          this.open(this.current)
+        }
+      } catch (e) {
+        console.error('failed to import resumes', e)
+        this.error = `Import failed: ${e.message}`
       }
     },
   },
   mounted() {
-    const { mode, url, json } = this.config
-    if ((mode === 'url' && url) || (mode === 'json' && json.trim())) {
-      this.apply({ ...this.config })
+    if (this.current) {
+      this.open(this.current)
     } else {
       this.panelOpen = true
     }
