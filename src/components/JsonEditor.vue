@@ -46,6 +46,7 @@ export default {
           bracketMatching(),
           closeBrackets(),
           syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+          EditorView.lineWrapping,
           json(),
           linter(jsonParseLinter()),
           placeholder(this.placeholder),
@@ -80,7 +81,7 @@ export default {
   font-size: 0.8rem;
 }
 .json-editor :deep(.cm-editor) {
-  height: 320px;
+  height: max(320px, 60vh);
   resize: vertical;
   overflow: hidden;
 }

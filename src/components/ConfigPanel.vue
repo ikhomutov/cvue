@@ -232,7 +232,7 @@ export default {
 }
 .config-panel {
   width: 100%;
-  max-width: 560px;
+  max-width: 1000px;
   background: #fff;
   border-radius: 8px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
