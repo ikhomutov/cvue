@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import localResume from './vite-plugin-local-resume.js'
 import { fileURLToPath, URL } from 'node:url'
 
 export default defineConfig({
-  plugins: [localResume(), vue()],
+  // relative base so the build works under any GitHub Pages sub-path (/<repo>/)
+  base: './',
+  plugins: [vue()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))

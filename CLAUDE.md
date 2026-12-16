@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-CVue is a Vue 3 single-page resume/CV generator that renders a professional resume from [JSON Resume](https://jsonresume.org/) data fetched at runtime. Deployed on Netlify at https://cvue-demo.netlify.app/.
+CVue is a Vue 3 single-page resume/CV generator that renders a professional resume from [JSON Resume](https://jsonresume.org/) data provided at runtime via an overlay settings panel. Deployed to GitHub Pages by `.github/workflows/deploy.yml` on push to `master`.
 
 ## Commands
 
@@ -18,16 +18,13 @@ No test framework is configured.
 ## Environment Variables
 
 Set in `.env` files (Vite convention, prefixed with `VITE_`):
-- `VITE_RESUME_URL` — URL to a JSON file in JSON Resume format (or local path for dev via vite-plugin-local-resume)
-- `VITE_COLOR` — Primary theme color
-- `VITE_TITLE` — Page title
 - `VITE_GOOGLE_ANALYTICS` — GA tracking ID
 
 ## Architecture
 
-**Build:** Vite 6 with `@vitejs/plugin-vue`. `@` alias configured in `vite.config.js`.
+**Build:** Vite 6 with `@vitejs/plugin-vue`. `@` alias configured in `vite.config.js`. `base: './'` so the build works under the GitHub Pages sub-path.
 
-**Data flow:** `App.vue` fetches JSON from `VITE_RESUME_URL`, parses it with `response.json()`, and passes sections as props down to `ResumePage.vue`, which conditionally renders section components.
+**Data flow:** `ConfigPanel.vue` (overlay with a fixed settings button, hidden in `@media print`) lets the user paste JSON or give a URL, and pick the primary color. `App.vue` keeps the config (`{mode, url, json, color}`) in `localStorage` (`cvue-config`) and mirrors `?url=&color=` query params (which override storage on load). Loading/parsing lives in `src/resumeLoader.js`; gist page URLs (`gist.github.com/<user>/<id>`) are resolved via the GitHub gists API. Parsed sections are passed as props to `ResumePage.vue`, which conditionally renders section components.
 
 **Data format:** [JSON Resume](https://jsonresume.org/) standard. Key sections: `basics`, `work`, `volunteer`, `education`, `awards`, `certificates`, `skills`, `projects`, `languages`, `interests`. Date fields use ISO 8601 format (`2024-11-01`) and are formatted for display via `src/utils.js` (`formatDate`, `formatDateRange`).
 

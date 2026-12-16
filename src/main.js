@@ -3,11 +3,6 @@ import App from "./App.vue";
 
 createApp(App).mount('#app')
 
-const title = import.meta.env.VITE_TITLE
-if (title) {
-  document.title = title
-}
-
 const gaId = import.meta.env.VITE_GOOGLE_ANALYTICS
 if (gaId) {
   window.ga = window.ga || function () { (ga.q = ga.q || []).push(arguments) }
