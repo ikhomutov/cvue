@@ -1,6 +1,7 @@
 <template>
   <div :style="themeStyle" class="page">
     <basic-section v-bind:data="basics" />
+    <summary-section v-if="basics.summary" v-bind:data="basics.summary" />
     <skills-section v-if="skills" v-bind:data="skills" />
     <experience-section v-if="work" v-bind:data="work" />
     <volunteer-section v-if="volunteer" v-bind:data="volunteer" />
@@ -14,6 +15,7 @@
 </template>
 <script>
 import BasicSection from './sections/BasicSection.vue'
+import SummarySection from './sections/SummarySection.vue'
 import SkillsSection from './sections/SkillsSection.vue'
 import ExperienceSection from './sections/ExperienceSection.vue'
 import VolunteerSection from './sections/VolunteerSection.vue'
@@ -28,6 +30,7 @@ export default {
   name: 'ResumePage',
   components: {
     BasicSection,
+    SummarySection,
     SkillsSection,
     ExperienceSection,
     VolunteerSection,

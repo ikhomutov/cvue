@@ -4,7 +4,6 @@
       <div class="basic-info">
         <h1 class="name">{{ data.name }}</h1>
         <h2 class="title">{{ data.label }}</h2>
-        <p class="summary" v-if="data.summary">{{ data.summary }}</p>
       </div>
       <div class="basic-photo" v-if="data.image">
         <img width="168" height="168" alt="profile photo" v-bind:src="data.image"/>
@@ -65,9 +64,10 @@ export default {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  column-gap: 24px;
 }
 .basic-info {
-  width: 33%;
+  flex: 1;
 }
 .basic-info .name {
   font-size: 34px;
@@ -76,7 +76,10 @@ export default {
   margin-bottom: 8px;
 }
 .basic-info .title {
-  font-size: 18px;
+  font-size: 28px;
+  line-height: 1.2;
+  margin-top: 8px;
+  margin-bottom: 16px;
   color: var(--secondary-color);
 }
 .basic-photo {

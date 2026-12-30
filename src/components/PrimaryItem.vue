@@ -1,10 +1,12 @@
 <template>
   <div class="primary-item">
-    <h4 class="title">
-      {{ title }}
-    </h4>
-    <div class="dates" v-if="dates">
-      {{ dates }}
+    <div class="header">
+      <h4 class="title">
+        {{ title }}
+      </h4>
+      <div class="dates" v-if="dates">
+        {{ dates }}
+      </div>
     </div>
     <div class="company-info">
       {{ company }}<span v-if="place">, {{ place }}</span>
@@ -78,14 +80,22 @@ export default {
 .primary-item {
   margin-bottom: 24px;
 }
+.primary-item .header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 16px;
+  margin-bottom: 4px;
+}
 .primary-item .title {
   font-size: 21px;
   font-weight: 700;
-  margin: 0 0 8px 0;
+  margin: 0;
 }
 .primary-item .dates {
   color: var(--primary-color);
-  margin-bottom: 4px;
+  white-space: nowrap;
+  margin-left: auto;
 }
 .primary-item .company-info {
   margin-bottom: 4px;

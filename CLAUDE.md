@@ -29,7 +29,7 @@ Set in `.env` files (Vite convention, prefixed with `VITE_`):
 **Data format:** [JSON Resume](https://jsonresume.org/) standard. Key sections: `basics`, `work`, `volunteer`, `education`, `awards`, `certificates`, `skills`, `projects`, `languages`, `interests`. Date fields use ISO 8601 format (`2024-11-01`) and are formatted for display via `src/utils.js` (`formatDate`, `formatDateRange`).
 
 **Component hierarchy:**
-- `App.vue` → `ResumePage.vue` → 10 section components (`BasicSection`, `SkillsSection`, `ExperienceSection`, `VolunteerSection`, `EducationSection`, `AwardsSection`, `CertificatesSection`, `ProjectsSection`, `LanguagesSection`, `InterestsSection`)
+- `App.vue` → `ResumePage.vue` → 11 section components (`BasicSection`, `SummarySection` (from `basics.summary`), `SkillsSection`, `ExperienceSection`, `VolunteerSection`, `EducationSection`, `AwardsSection`, `CertificatesSection`, `ProjectsSection`, `LanguagesSection`, `InterestsSection`)
 - Sections use reusable item components: `PrimaryItem` (with markdown via `marked`), `SecondaryItem`, `ContactItem`
 - UI primitives: `SvgIcon` (renders inline SVG body via `v-html`), `ListItem`, `SectionItem` (section wrapper with title)
 

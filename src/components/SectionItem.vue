@@ -25,13 +25,14 @@ export default {
 .section .section-title {
   color: var(--primary-color);
   text-align: center;
-  font-size: 24px;
-  padding: 6px 37px;
+  font-size: 18px;
+  line-height: 1.2;
+  padding: 3px 32px;
   margin-top: 0px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   text-transform: uppercase;
-  border-bottom: 2px solid black;
-  border-top: 2px solid black;
+  border-bottom: 1px solid black;
+  border-top: 1px solid black;
 }
 .section .section-content {
   padding-left: 32px;
