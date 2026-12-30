@@ -33,6 +33,8 @@ Set in `.env` files (Vite convention, prefixed with `VITE_`):
 2. `src/templates/shared/` — `PageSheet.vue` (890px sheet, color variables) and `ResumeSections.vue` (renders sections by type; the entry heading comes from the template via the `entry-header` slot; descriptions of `major` sections are markdown via `marked`).
 3. `src/templates/<id>/` — a template: page header, section order/titles (`LAYOUT`), `entry-header` slot, CSS.
 
+Template names are minerals or gemstones (`basalt`, `quartz`, `amber`, `jade`), picked at random with no relation to the design; name new templates the same way (e.g. `onyx`, `opal`).
+
 To add a template: create `src/templates/<id>/<Name>Template.vue` (props `resume`, `color`) and register it in `src/templates/index.js`. The settings select and storage validation use that registry; unknown or missing ids fall back to `basalt`. For a sidebar layout, render `ResumeSections` twice with different section lists.
 
 **Icons:** Inline SVG bodies from Tabler Icons (sourced via Iconify API), stored in `src/icons.js`. No icon library dependency — just raw SVG strings. `SvgIcon.vue` renders them with `v-html` inside an `<svg>` tag. To add a new icon: fetch SVG body from https://icon-sets.iconify.design/tabler/, add export to `src/icons.js`.
