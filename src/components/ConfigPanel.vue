@@ -92,7 +92,7 @@
             </small>
           </label>
 
-          <div v-else class="config-field">
+          <div v-else class="config-field config-field-json">
             <span>JSON Resume</span>
             <JsonEditor
               v-model="json"
@@ -100,13 +100,22 @@
             />
           </div>
 
-          <label class="config-field">
-            <span>Primary color</span>
-            <div class="config-color">
-              <input v-model="color" type="color">
-              <input v-model="color" type="text" pattern="#[0-9a-fA-F]{6}">
-            </div>
-          </label>
+          <div class="config-row">
+            <label class="config-field">
+              <span>Template</span>
+              <select v-model="template">
+                <option v-for="item in templates" :key="item.id" :value="item.id">{{ item.name }}</option>
+              </select>
+            </label>
+
+            <label class="config-field">
+              <span>Primary color</span>
+              <div class="config-color">
+                <input v-model="color" type="color">
+                <input v-model="color" type="text" pattern="#[0-9a-fA-F]{6}">
+              </div>
+            </label>
+          </div>
 
           <p v-if="error" class="config-error">{{ error }}</p>
 
@@ -130,6 +139,7 @@
 <script>
 import { defineAsyncComponent } from 'vue'
 import { iconSettings } from '@/icons.js'
+import { TEMPLATES } from '@/templates/index.js'
 
 const JsonEditor = defineAsyncComponent(() => import('@/components/JsonEditor.vue'))
 
@@ -150,6 +160,7 @@ export default {
     return {
       ...this.formFromConfig(),
       iconSettings,
+      templates: TEMPLATES.map(({ id, name }) => ({ id, name })),
     }
   },
   watch: {
@@ -169,6 +180,7 @@ export default {
         url: this.config.url || '',
         json: this.config.json || '',
         color: this.config.color,
+        template: this.config.template,
       }
     },
     resetForm() {
@@ -192,6 +204,7 @@ export default {
         url: this.url.trim(),
         json: this.json,
         color: this.color,
+        template: this.template,
       })
     },
   },
@@ -227,17 +240,26 @@ export default {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  overflow-y: auto;
-  padding: 48px 16px;
+  padding: 16px;
 }
+/* Never taller than the window: the JSON editor shrinks to fit, scrolling is a fallback for tiny screens. */
 .config-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  overflow-y: auto;
   width: 100%;
   max-width: 1000px;
   background: #fff;
   border-radius: 8px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  padding: 20px 24px 24px;
+  padding: 16px 24px;
   box-sizing: border-box;
+}
+.config-panel form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 .config-header {
   display: flex;
@@ -290,7 +312,7 @@ export default {
 .config-saved-list {
   margin: 8px 0 0;
   padding: 0;
-  max-height: 180px;
+  max-height: min(180px, 15vh);
   overflow-y: auto;
   border: 1px solid #e0e0e0;
   border-radius: 4px;
@@ -339,14 +361,14 @@ export default {
   color: #757575;
 }
 .config-editing {
-  margin: 16px 0 0;
+  margin: 12px 0 0;
   font-size: 0.85rem;
   color: #616161;
 }
 .config-tabs {
   display: flex;
   gap: 4px;
-  margin: 16px 0;
+  margin: 4px 0 12px;
   border-bottom: 1px solid #e0e0e0;
 }
 .config-tabs button {
@@ -370,6 +392,15 @@ export default {
   margin-bottom: 16px;
   font-size: 0.9rem;
 }
+.config-field-json {
+  min-height: 150px;
+}
+.config-row {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+  flex-shrink: 0;
+}
 .config-field > span {
   font-weight: 600;
 }
@@ -384,6 +415,14 @@ export default {
   border-radius: 4px;
   box-sizing: border-box;
   width: 100%;
+}
+.config-field select {
+  font: inherit;
+  padding: 8px;
+  border: 1px solid #bdbdbd;
+  border-radius: 4px;
+  background: #fff;
+  width: 200px;
 }
 .config-color {
   display: flex;

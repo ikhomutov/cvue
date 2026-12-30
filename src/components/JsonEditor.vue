@@ -74,16 +74,19 @@ export default {
 </script>
 
 <style scoped>
+/* Preferred height; shrinks when the parent runs out of space. */
 .json-editor {
+  display: flex;
+  height: 60vh;
+  min-height: 0;
   border: 1px solid #bdbdbd;
   border-radius: 4px;
   overflow: hidden;
   font-size: 0.8rem;
 }
 .json-editor :deep(.cm-editor) {
-  height: max(320px, 60vh);
-  resize: vertical;
-  overflow: hidden;
+  flex: 1;
+  min-width: 0;
 }
 .json-editor :deep(.cm-editor.cm-focused) {
   outline: none;

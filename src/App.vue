@@ -1,5 +1,5 @@
 <template>
-  <resume-page v-if="data" v-bind="data" :color="config.color" />
+  <component :is="templateComponent" v-if="data" :resume="data" :color="config.color" />
   <div v-else-if="loading" class="app-status">Loading…</div>
   <div v-else class="app-status">
     Open settings to load a resume in
@@ -24,8 +24,8 @@
 </template>
 
 <script>
-import ResumePage from '@/components/ResumePage.vue'
 import ConfigPanel from '@/components/ConfigPanel.vue'
+import { DEFAULT_TEMPLATE, getTemplate } from '@/templates/index.js'
 import { loadResumeFromUrl, parseResume } from '@/resumeLoader.js'
 import {
   DEFAULT_COLOR,
@@ -39,12 +39,17 @@ import {
 } from '@/resumeStore.js'
 
 // Shared constant so the panel form isn't reset whenever the store changes while no resume is selected.
-const NEW_CONFIG = Object.freeze({ mode: 'url', url: '', json: '', color: DEFAULT_COLOR })
+const NEW_CONFIG = Object.freeze({
+  mode: 'url',
+  url: '',
+  json: '',
+  color: DEFAULT_COLOR,
+  template: DEFAULT_TEMPLATE,
+})
 
 export default {
   name: 'App',
   components: {
-    ResumePage,
     ConfigPanel,
   },
   data() {
@@ -63,6 +68,9 @@ export default {
     },
     config() {
       return this.current || NEW_CONFIG
+    },
+    templateComponent() {
+      return getTemplate(this.config.template).component
     },
   },
   methods: {

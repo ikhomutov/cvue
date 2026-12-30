@@ -1,3 +1,5 @@
+import { getTemplate } from '@/templates/index.js'
+
 const STORAGE_KEY = 'cvue-resumes'
 const LEGACY_KEY = 'cvue-config'
 const COLOR_RE = /^#[0-9a-f]{6}$/i
@@ -17,13 +19,14 @@ export function resumeName(data) {
 }
 
 // Builds a stored record, keeping only the source field relevant for its mode.
-export function makeRecord({ id, name, mode, url, json, color, updatedAt }) {
+export function makeRecord({ id, name, mode, url, json, color, template, updatedAt }) {
   return {
     id: id || newId(),
     name: name || 'Untitled',
     mode,
     ...(mode === 'url' ? { url: url || '' } : { json: json || '' }),
     color: COLOR_RE.test(color || '') ? color : DEFAULT_COLOR,
+    template: getTemplate(template).id,
     updatedAt: Number.isFinite(updatedAt) ? updatedAt : Date.now(),
   }
 }
