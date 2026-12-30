@@ -254,7 +254,11 @@ export default {
   }
   .group-keywords {
     margin-left: 8px;
-    column-gap: 16px;
+  }
+  .group-keywords > :not(:last-child)::after {
+    content: '•';
+    color: var(--primary-color);
+    margin: 0 8px;
   }
 
   .language {
