@@ -219,14 +219,15 @@ export default {
     margin-bottom: 4px;
   }
   .list-item {
-    align-items: center;
+    align-items: flex-start;
     margin-bottom: 4px;
   }
   .list-bullet {
     box-sizing: border-box;
     width: 8px;
-    flex-shrink: 1;
     border: 1px solid var(--primary-color);
+    /* center the 2px dash on the first text line */
+    margin-top: calc(0.5lh - 1px);
     margin-right: 8px;
   }
   .keywords {
