@@ -1,0 +1,109 @@
+{
+  "basics": {
+    "name": "Jane Doe",
+    "label": "Senior Software Engineer",
+    "email": "jane.doe@example.com",
+    "phone": "+1 555 010 0199",
+    "url": "https://example.com",
+    "summary": "Software engineer with 9 years of experience building web platforms, from first prototype to production at scale. Focused on reliable backends, clear APIs and helping teams ship faster.",
+    "location": {
+      "city": "Berlin",
+      "countryCode": "DE"
+    },
+    "profiles": [
+      { "network": "GitHub", "username": "username" },
+      { "network": "LinkedIn", "username": "username" }
+    ]
+  },
+  "work": [
+    {
+      "name": "Example Cloud",
+      "position": "Senior Software Engineer",
+      "location": "Berlin, Germany",
+      "url": "https://example.com",
+      "startDate": "2021-03-01",
+      "summary": "Lead developer of the **billing platform** used by all company products.",
+      "highlights": [
+        "Split a monolith into 6 services with no customer-facing downtime",
+        "Reduced invoice generation time from 4 hours to 15 minutes",
+        "Mentored 4 engineers and introduced a design review process"
+      ],
+      "keywords": ["Go", "PostgreSQL", "Kubernetes", "Kafka"]
+    },
+    {
+      "name": "Sample Studio",
+      "position": "Full Stack Developer",
+      "location": "Remote",
+      "url": "https://example.org",
+      "startDate": "2017-06-01",
+      "endDate": "2021-02-01",
+      "summary": "Built web applications for clients in retail and logistics.",
+      "highlights": [
+        "Delivered 10+ projects from requirements to release",
+        "Created a shared component library that halved UI development time"
+      ],
+      "keywords": ["JavaScript", "Vue", "Node.js"]
+    }
+  ],
+  "volunteer": [
+    {
+      "organization": "Code Club",
+      "position": "Mentor",
+      "url": "https://example.org",
+      "startDate": "2019-09-01",
+      "endDate": "2020-06-01",
+      "summary": "Taught programming basics to school students.",
+      "highlights": ["Ran weekly classes for a group of 12"]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Example University",
+      "url": "https://example.edu",
+      "studyType": "Bachelor",
+      "area": "Computer Science",
+      "startDate": "2013-09-01",
+      "endDate": "2017-06-01",
+      "courses": ["Algorithms", "Databases", "Distributed Systems"]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Open Metrics Viewer",
+      "url": "https://example.com/project",
+      "startDate": "2022-01-01",
+      "description": "Open source dashboard for exploring application metrics.",
+      "highlights": ["Plugin system for custom data sources"]
+    }
+  ],
+  "awards": [
+    {
+      "title": "Hackathon Winner",
+      "awarder": "Example Conference",
+      "date": "2020-11-01",
+      "summary": "First place for a real-time route planning prototype."
+    }
+  ],
+  "certificates": [
+    {
+      "name": "Certified Cloud Developer",
+      "issuer": "Example Institute",
+      "date": "2023-04-01",
+      "url": "https://example.com/certificate"
+    }
+  ],
+  "skills": [
+    { "name": "Backend", "keywords": ["Go", "Node.js", "PostgreSQL", "Kafka"] },
+    { "name": "Frontend", "keywords": ["JavaScript", "TypeScript", "Vue"] },
+    { "name": "Infrastructure", "keywords": ["Docker", "Kubernetes", "Terraform"] }
+  ],
+  "languages": [
+    { "language": "English", "fluency": "Native speaker" },
+    { "language": "German", "fluency": "Professional working" }
+  ],
+  "interests": [
+    { "name": "Open source" },
+    { "name": "Cycling" },
+    { "name": "Photography" }
+  ]
+}

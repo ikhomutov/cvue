@@ -93,7 +93,10 @@
           </label>
 
           <div v-else class="config-field config-field-json">
-            <span>JSON Resume</span>
+            <div class="config-json-header">
+              <span>JSON Resume</span>
+              <button type="button" @click="insertSample">Insert example</button>
+            </div>
             <JsonEditor
               v-model="json"
               placeholder='{ "basics": { "name": "…" }, "work": [ … ] }'
@@ -140,6 +143,7 @@
 import { defineAsyncComponent } from 'vue'
 import { iconSettings } from '@/icons.js'
 import { TEMPLATES } from '@/templates/index.js'
+import sampleResume from '@/sampleResume.json?raw'
 
 const JsonEditor = defineAsyncComponent(() => import('@/components/JsonEditor.vue'))
 
@@ -185,6 +189,12 @@ export default {
     },
     resetForm() {
       Object.assign(this, this.formFromConfig())
+    },
+    insertSample() {
+      const replacesText = this.json.trim() && this.json !== sampleResume
+      if (!replacesText || window.confirm('Replace the current JSON with an example resume?')) {
+        this.json = sampleResume
+      }
     },
     async importFile(event) {
       const [file] = event.target.files
@@ -296,7 +306,8 @@ export default {
   display: flex;
   gap: 4px;
 }
-.config-saved-actions button {
+.config-saved-actions button,
+.config-json-header button {
   font: inherit;
   font-size: 0.8rem;
   padding: 4px 10px;
@@ -401,7 +412,14 @@ export default {
   column-gap: 24px;
   flex-shrink: 0;
 }
-.config-field > span {
+.config-json-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.config-field > span,
+.config-json-header > span {
   font-weight: 600;
 }
 .config-field small {
